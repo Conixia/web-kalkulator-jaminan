@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Jaminan — Jamkrindo Purwokerto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:          #F0F4F8;
+    --bg2:         #FFFFFF;
+    --card:        #FFFFFF;
+    --card2:       #F5F7FA;
+    --border:      #DDE3EC;
+    --border-dk:   #B8C4D4;
+    --text:        #1A2638;
+    --text2:       #4A5C6E;
+    --text3:       #8A9DB0;
+    --accent:      #2563EB;
+    --gold:        #B45309;
+    --teal:        #0D7A6F;
+    --red:         #DC2626;
+    --green:       #15803D;
+    --input-bg:    #F8FAFC;
+    --input-br:    #C8D5E0;
+    --warn-bg:     #FFFBEB;
+    --warn-br:     #F59E0B;
+    --warn-text:   #78350F;
+    --ok-bg:       #F0FDF4;
+    --ok-br:       #34D399;
+    --ok-text:     #065F46;
+    --err-bg:      #FEF2F2;
+    --err-br:      #FCA5A5;
+    --danantara:   #C8102E;
+    --jamkrindo:   #006B3F;
+
+    --font-serif:  'Lora', Georgia, serif;
+    --font-sans:   'DM Sans', sans-serif;
+    --font-mono:   'DM Mono', 'Consolas', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ── Header ── */
+  .site-header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 8px rgba(0,0,0,.06);
+  }
+  .header-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .badge-danantara, .badge-jamkrindo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 6px;
+    min-width: 120px;
+  }
+  .badge-danantara {
+    background: var(--danantara);
+  }
+  .badge-danantara .b-name { color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .5px; }
+  .badge-danantara .b-sub  { color: #ffcccc; font-size: 9px; }
+  .badge-jamkrindo {
+    background: var(--jamkrindo);
+  }
+  .badge-jamkrindo .b-name { color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .5px; }
+  .badge-jamkrindo .b-sub  { color: #ccffe0; font-size: 9px; }
+  .header-mid {
+    flex: 1;
+    text-align: center;
+  }
+  .header-mid .sep {
+    font-size: 20px;
+    color: var(--text3);
+    font-weight: 300;
+  }
+  #back-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background .15s;
+  }
+  #back-btn:hover { background: #EFF6FF; }
+
+  /* ── Pages ── */
+  .page { display: none; max-width: 1000px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── Hero ── */
+  .hero {
+    background: var(--card);
+    padding: 40px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 5vw, 38px);
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--text2);
+    font-size: 14px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── Product Grid ── */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    padding: 24px;
+  }
+  @media (max-width: 580px) {
+    .product-grid { grid-template-columns: 1fr; }
+  }
+
+  .product-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s, box-shadow .2s, transform .15s;
+    display: flex;
+    flex-direction: column;
+  }
+  .product-card:hover {
+    box-shadow: 0 6px 24px rgba(0,0,0,.1);
+    transform: translateY(-2px);
+  }
+  .card-accent-bar { height: 5px; }
+  .card-body {
+    padding: 20px;
+    flex: 1;
+  }
+  .card-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .card-name {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+  .card-min {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--font-mono);
+  }
+  .card-btn {
+    padding: 12px 20px;
+    color: #fff;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+    transition: filter .15s;
+    letter-spacing: .3px;
+  }
+  .card-btn:hover { filter: brightness(1.12); }
+
+  /* ── Footer ── */
+  .site-footer {
+    text-align: center;
+    padding: 18px 24px;
+    background: #F8FAFC;
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+  }
+  .site-footer p { font-size: 12px; color: var(--text2); font-weight: 600; }
+  .site-footer small { font-size: 11px; color: var(--text3); }
+
+  /* ── Calculator Page ── */
+  .calc-wrap {
+    padding: 28px 24px 40px;
+  }
+  .calc-product-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .calc-title {
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 4vw, 30px);
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .calc-subtitle {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 16px;
+  }
+  .calc-note {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 24px;
+  }
+  .calc-note::before { content: "ℹ  "; }
+
+  /* Tarif Cards */
+  .tarif-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .tarif-card {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid;
+    text-align: center;
+  }
+  .tarif-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .tarif-val   { font-family: var(--font-mono); font-size: 15px; font-weight: 600; }
+
+  /* Section label */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 16px;
+  }
+
+  /* Form */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 500px) {
+    .form-row { grid-template-columns: 1fr; }
+    .tarif-row { gap: 6px; }
+    .tarif-card { min-width: 80px; padding: 8px 10px; }
+  }
+  .field-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .field-hint {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    height: 18px;
+    margin-top: 4px;
+  }
+  select, input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-br);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    -webkit-appearance: none;
+  }
+  select:focus, input:focus {
+    border-color: var(--accent-color, var(--accent));
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A9DB0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  .hitung-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter .15s, transform .1s;
+    letter-spacing: .2px;
+    margin-top: 20px;
+  }
+  .hitung-btn:hover { filter: brightness(1.1); }
+  .hitung-btn:active { transform: scale(.98); }
+
+  /* Result */
+  .result-box {
+    border-radius: 12px;
+    border: 2px solid;
+    padding: 24px;
+    margin: 20px 0 12px;
+    animation: fadeSlide .3s ease;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .result-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .result-amount {
+    font-family: var(--font-serif);
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 700;
+    margin-bottom: 14px;
+    line-height: 1;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .pill {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .formula-box {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .formula-line {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .formula-line.result-line { font-weight: 700; margin-top: 4px; }
+  .warn-box, .err-box {
+    border-radius: 8px;
+    border: 1px solid;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .warn-box { background: var(--warn-bg); border-color: var(--warn-br); color: var(--warn-text); }
+  .err-box  { background: var(--err-bg);  border-color: var(--err-br);  color: var(--red); font-weight: 600; }
+
+  /* History */
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px;
+    margin-bottom: 8px;
+  }
+  #history-clear {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: color .15s;
+  }
+  #history-clear:hover { color: var(--red); }
+  .history-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    animation: fadeSlide .2s ease;
+  }
+  .hist-left .hi-name { font-weight: 700; font-size: 14px; color: var(--text); }
+  .hist-left .hi-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .hi-amount { font-family: var(--font-serif); font-size: 18px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ═══ Header ═══ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="badge-danantara">
+      <span class="b-name">DANANTARA</span>
+      <span class="b-sub">Indonesia</span>
+    </div>
+    <div class="header-mid">
+      <button id="back-btn" onclick="showWelcome()">← Kembali ke Menu</button>
+      <span class="sep" id="header-sep">×</span>
+    </div>
+    <div class="badge-jamkrindo">
+      <span class="b-name">JAMKRINDO</span>
+      <span class="b-sub">Penjaminan Kredit</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ Welcome Page ═══ -->
+<div id="page-welcome" class="page active">
+  <div class="hero">
+    <div class="hero-badge">Portal Kalkulator Jaminan</div>
+    <h1>Kalkulator <span>Jaminan</span></h1>
+    <p>Kalkulator Jamkrindo Cabang Purwokerto — pilih produk jaminan yang ingin Anda hitung preminya</p>
+  </div>
+
+  <div class="product-grid" id="product-grid">
+    <!-- cards injected by JS -->
+  </div>
+
+  <footer class="site-footer">
+    <p>PT Jaminan Kredit Indonesia — Kantor Cabang Purwokerto</p>
+    <small>Jl. Jend. Sudirman No. 196 B, Kel. Kranji, Purwokerto Timur, Kab. Banyumas, Jawa Tengah 53116</small>
+  </footer>
+</div>
+
+<!-- ═══ Calculator Page ═══ -->
+<div id="page-calc" class="page">
+  <div class="calc-wrap">
+    <div id="calc-badge" class="calc-product-badge"></div>
+    <div id="calc-title"  class="calc-title"></div>
+    <div id="calc-sub"    class="calc-subtitle"></div>
+    <div id="calc-note"   class="calc-note"></div>
+
+    <div id="tarif-row" class="tarif-row"></div>
+
+    <div class="section-label">Input Perhitungan</div>
+    <div class="divider"></div>
+
+    <div class="form-row">
+      <div>
+        <div class="field-label">Jenis Jaminan</div>
+        <select id="inp-jenis">
+          <option value="">— Pilih jenis jaminan —</option>
+        </select>
+        <div class="field-hint" style="color:var(--text3)"></div>
+      </div>
+      <div>
+        <div class="field-label">Nilai Jaminan (Rp)</div>
+        <input type="text" id="inp-nilai" placeholder="Contoh: 500000000" inputmode="numeric">
+        <div id="nilai-hint" class="field-hint" style="color:var(--teal)"></div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div>
+        <div class="field-label">Jangka Waktu (Hari)</div>
+        <input type="text" id="inp-jw" placeholder="Contoh: 90" inputmode="numeric">
+        <div id="jw-hint" class="field-hint"></div>
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <button id="hitung-btn" class="hitung-btn" onclick="hitung()">Hitung Sekarang →</button>
+      </div>
+    </div>
+
+    <div id="result-zone"></div>
+
+    <div id="history-section" style="display:none">
+      <div class="history-header">
+        <div class="section-label" style="margin:0">Riwayat Perhitungan</div>
+        <button id="history-clear" onclick="clearHistory()">Hapus Semua</button>
+      </div>
+      <div class="divider" style="margin-top:8px"></div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>PT Jaminan Kredit Indonesia — Kantor Cabang Purwokerto</p>
+    <small>Jl. Jend. Sudirman No. 196 B, Kel. Kranji, Purwokerto Timur, Kab. Banyumas, Jawa Tengah 53116</small>
+  </footer>
+</div>
+
+<script>
+// ── Data Produk ──────────────────────────────────────────────────────────────
+const PRODUCTS = [
+  {
+    id: "surety_bond",
+    name: "Surety Bond",
+    subtitle: "Jaminan Pengadaan Barang & Jasa",
+    icon: "🛡",
+    color: "#2563EB",
+    colorBg: "#EFF6FF",
+    tarif: {
+      "Penawaran":    [0.00132, "0,132%"],
+      "Pelaksanaan":  [0.00212, "0,212%"],
+      "Uang Muka":    [0.00266, "0,266%"],
+      "Pemeliharaan": [0.00212, "0,212%"],
+    },
+    minimum: 75000,
+    formula: "surety",
+    catatan: "Nilai × Tarif (JW ≤ 90 hari)  |  Nilai × (90 / JW) × Tarif (JW > 90 hari)",
+  },
+  {
+    id: "bank_garansi_kontrak",
+    name: "Bank Garansi Kontrak",
+    subtitle: "Jaminan Kontrak Perbankan",
+    icon: "🏛",
+    color: "#D97706",
+    colorBg: "#FFFBEB",
+    tarif: {
+      "Penawaran":    [0.00150, "0,150%"],
+      "Pelaksanaan":  [0.00250, "0,250%"],
+      "Uang Muka":    [0.00300, "0,300%"],
+      "Pemeliharaan": [0.00250, "0,250%"],
+    },
+    minimum: 100000,
+    formula: "surety",
+    catatan: "Nilai × Tarif (JW ≤ 90 hari)  |  Nilai × (90 / JW) × Tarif (JW > 90 hari)",
+  },
+  {
+    id: "kontra_bank_garansi",
+    name: "Kontra Bank Garansi",
+    subtitle: "Penjaminan atas Bank Garansi",
+    icon: "🔐",
+    color: "#0D9488",
+    colorBg: "#F0FDFA",
+    tarif: {
+      "Penawaran":    [0.00165, "0,165%"],
+      "Pelaksanaan":  [0.00275, "0,275%"],
+      "Uang Muka":    [0.00330, "0,330%"],
+      "Pemeliharaan": [0.00275, "0,275%"],
+    },
+    minimum: 100000,
+    formula: "surety",
+    catatan: "Nilai × Tarif (JW ≤ 90 hari)  |  Nilai × (90 / JW) × Tarif (JW > 90 hari)",
+  },
+  {
+    id: "penjaminan_kredit",
+    name: "Penjaminan Kredit",
+    subtitle: "KMK, Kredit Investasi & KUR",
+    icon: "💼",
+    color: "#7C3AED",
+    colorBg: "#F5F3FF",
+    tarif: {
+      "KMK ≤ 1 Tahun": [0.00300, "0,300%"],
+      "KMK > 1 Tahun":  [0.00375, "0,375%"],
+      "KI ≤ 3 Tahun":   [0.00350, "0,350%"],
+      "KI > 3 Tahun":   [0.00425, "0,425%"],
+    },
+    minimum: 150000,
+    formula: "annual",
+    catatan: "Nilai × Tarif × (Jangka Waktu / 365)",
+  },
+];
+
+// ── State ────────────────────────────────────────────────────────────────────
+let currentProduct = null;
+let history = [];
+
+// ── Format helpers ────────────────────────────────────────────────────────────
+function fmtRp(n) {
+  return "Rp " + Math.round(n).toLocaleString("id-ID");
+}
+function fmtShort(n) {
+  if (n >= 1e9) return "Rp " + (n/1e9).toFixed(2).replace(".", ",") + "M";
+  if (n >= 1e6) return "Rp " + (n/1e6).toFixed(2).replace(".", ",") + "Jt";
+  return fmtRp(n);
+}
+function parseNum(str) {
+  return parseFloat(str.replace(/\./g, "").replace(/,/g, ".")) || NaN;
+}
+
+// ── Build Welcome Grid ────────────────────────────────────────────────────────
+function buildGrid() {
+  const grid = document.getElementById("product-grid");
+  PRODUCTS.forEach(prod => {
+    const card = document.createElement("div");
+    card.className = "product-card";
+    card.style.setProperty("--hover-color", prod.color);
+    card.innerHTML = `
+      <div class="card-accent-bar" style="background:${prod.color}"></div>
+      <div class="card-body">
+        <div class="card-icon-wrap" style="background:${prod.colorBg};">${prod.icon}</div>
+        <div class="card-name">${prod.name}</div>
+        <div class="card-sub">${prod.subtitle}</div>
+        <div class="card-min">Minimum premi: ${fmtRp(prod.minimum)}</div>
+      </div>
+      <button class="card-btn" style="background:${prod.color}">Hitung Premi →</button>
+    `;
+    card.addEventListener("click", () => showCalc(prod));
+    grid.appendChild(card);
+  });
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showWelcome() {
+  document.getElementById("page-welcome").classList.add("active");
+  document.getElementById("page-calc").classList.remove("active");
+  document.getElementById("back-btn").style.display = "none";
+  document.getElementById("header-sep").style.display = "";
+  history = [];
+}
+
+function showCalc(prod) {
+  currentProduct = prod;
+  history = [];
+
+  document.getElementById("page-welcome").classList.remove("active");
+  document.getElementById("page-calc").classList.add("active");
+  document.getElementById("back-btn").style.display = "";
+  document.getElementById("header-sep").style.display = "none";
+
+  // Set accent color for focus rings
+  document.documentElement.style.setProperty("--accent-color", prod.color);
+
+  // Badge
+  const badge = document.getElementById("calc-badge");
+  badge.textContent = prod.icon + "  " + prod.name.toUpperCase();
+  badge.style.background = prod.colorBg;
+  badge.style.color = prod.color;
+
+  document.getElementById("calc-title").textContent = "Kalkulator " + prod.name;
+  document.getElementById("calc-sub").textContent   = prod.subtitle;
+  document.getElementById("calc-note").textContent  = prod.catatan;
+
+  // Tarif cards
+  const tr = document.getElementById("tarif-row");
+  tr.innerHTML = "";
+  Object.entries(prod.tarif).forEach(([jenis, [, pct]]) => {
+    tr.innerHTML += `
+      <div class="tarif-card" style="background:${prod.colorBg};border-color:${prod.color}20">
+        <div class="tarif-label">${jenis}</div>
+        <div class="tarif-val" style="color:${prod.color}">${pct}</div>
+      </div>`;
+  });
+
+  // Dropdown
+  const sel = document.getElementById("inp-jenis");
+  sel.innerHTML = '<option value="">— Pilih jenis jaminan —</option>';
+  Object.keys(prod.tarif).forEach(j => {
+    sel.innerHTML += `<option value="${j}">${j}</option>`;
+  });
+
+  // Reset
+  document.getElementById("inp-nilai").value = "";
+  document.getElementById("inp-jw").value    = "";
+  document.getElementById("nilai-hint").textContent = "";
+  document.getElementById("jw-hint").textContent    = "";
+  document.getElementById("result-zone").innerHTML  = "";
+  document.getElementById("history-section").style.display = "none";
+  document.getElementById("history-list").innerHTML = "";
+
+  // Style the hitung button
+  document.getElementById("hitung-btn").style.background = prod.color;
+
+  window.scrollTo(0, 0);
+}
+
+// ── Live Hints ────────────────────────────────────────────────────────────────
+document.getElementById("inp-nilai").addEventListener("input", function() {
+  const n = parseNum(this.value.replace(/[^0-9.,]/g, ""));
+  const hint = document.getElementById("nilai-hint");
+  hint.textContent = (!isNaN(n) && n > 0) ? "= " + fmtRp(n) : "";
+  hint.style.color = "var(--teal)";
+});
+
+document.getElementById("inp-jw").addEventListener("input", function() {
+  const jw = parseInt(this.value);
+  const hint = document.getElementById("jw-hint");
+  if (!isNaN(jw) && jw > 0 && currentProduct) {
+    if (currentProduct.formula === "surety") {
+      if (jw <= 90) {
+        hint.textContent = "✓ ≤ 90 hari → rumus normal";
+        hint.style.color = "var(--teal)";
+      } else {
+        hint.textContent = `~ > 90 hari → proporsional × ${(90/jw).toFixed(4)}`;
+        hint.style.color = "var(--gold)";
+      }
+    } else {
+      hint.textContent = `= ${(jw/365).toFixed(4)} tahun`;
+      hint.style.color = "var(--teal)";
+    }
+  } else {
+    hint.textContent = "";
+  }
+});
+
+// ── Hitung ────────────────────────────────────────────────────────────────────
+function hitung() {
+  const prod   = currentProduct;
+  const jenis  = document.getElementById("inp-jenis").value.trim();
+  const nilaiS = document.getElementById("inp-nilai").value.trim();
+  const jwS    = document.getElementById("inp-jw").value.trim();
+  const zone   = document.getElementById("result-zone");
+
+  if (!jenis || !prod.tarif[jenis]) {
+    zone.innerHTML = `<div class="err-box">! Pilih jenis jaminan terlebih dahulu!</div>`;
+    return;
+  }
+  const nilai = parseNum(nilaiS.replace(/[^0-9.,]/g, ""));
+  if (isNaN(nilai) || nilai <= 0) {
+    zone.innerHTML = `<div class="err-box">! Masukkan nilai jaminan yang valid!</div>`;
+    return;
+  }
+  const jw = parseInt(jwS);
+  if (isNaN(jw) || jw <= 0) {
+    zone.innerHTML = `<div class="err-box">! Masukkan jangka waktu yang valid!</div>`;
+    return;
+  }
+
+  const [tarif] = prod.tarif[jenis];
+  let raw, isNormal;
+  if (prod.formula === "surety") {
+    isNormal = jw <= 90;
+    raw = isNormal ? nilai * tarif : nilai * (90 / jw) * tarif;
+  } else {
+    isNormal = true;
+    raw = nilai * tarif * (jw / 365);
+  }
+
+  const isMin   = raw < prod.minimum;
+  const result  = isMin ? prod.minimum : raw;
+
+  // Build formula lines
+  let formulaLines = [];
+  if (prod.formula === "surety") {
+    if (isNormal) {
+      formulaLines = [
+        fmtRp(nilai) + "  ×  " + (tarif*100).toFixed(3) + "%",
+        "= " + fmtRp(raw),
+      ];
+    } else {
+      formulaLines = [
+        fmtRp(nilai) + "  ×  (90 / " + jw + ")  ×  " + (tarif*100).toFixed(3) + "%",
+        "= " + fmtRp(nilai) + "  ×  " + (90/jw).toFixed(6) + "  ×  " + (tarif*100).toFixed(3) + "%",
+      ];
+    }
+  } else {
+    formulaLines = [
+      fmtRp(nilai) + "  ×  " + (tarif*100).toFixed(3) + "%  ×  (" + jw + " / 365)",
+      "= " + fmtRp(nilai) + "  ×  " + (tarif*100).toFixed(3) + "%  ×  " + (jw/365).toFixed(6),
+    ];
+  }
+
+  const boxBg  = isMin ? "var(--warn-bg)"  : "var(--ok-bg)";
+  const boxBr  = isMin ? "var(--warn-br)"  : "var(--ok-br)";
+  const amtClr = isMin ? "var(--gold)"     : "var(--green)";
+  const lblClr = isMin ? "var(--warn-text)": "var(--ok-text)";
+
+  const pills = [
+    { txt: jenis,                    fg: prod.color,     bg: prod.colorBg },
+    { txt: fmtShort(nilai),          fg: "var(--text2)", bg: "var(--card2)" },
+    { txt: jw + " hari",             fg: "var(--text2)", bg: "var(--card2)" },
+    { txt: (tarif*100).toFixed(3)+"%",fg: "var(--text2)",bg: "var(--card2)" },
+  ];
+  if (isMin) pills.push({ txt: "⚠ Nilai minimum", fg: "var(--gold)", bg: "#FEF3C7" });
+
+  const pillsHtml = pills.map(p =>
+    `<span class="pill" style="color:${p.fg};background:${p.bg}">${p.txt}</span>`
+  ).join("");
+
+  const formulaHtml = formulaLines.map((l, i) =>
+    `<div class="formula-line${i === formulaLines.length-1 ? "" : ""}">${l}</div>`
+  ).join("");
+
+  const resultLineColor = isMin ? "var(--gold)" : "var(--green)";
+  const resultLine = isMin
+    ? `<div class="formula-line" style="color:var(--gold)">Hasil hitung: ${fmtRp(raw)}  →  Minimum berlaku: ${fmtRp(prod.minimum)}</div>`
+    : `<div class="formula-line" style="color:var(--green);font-weight:700">= ${fmtRp(result)}</div>`;
+
+  const warnHtml = isMin
+    ? `<div class="warn-box">⚠ Hasil hitung (${fmtRp(raw)}) di bawah minimum — ditampilkan sebagai ${fmtRp(prod.minimum)}</div>`
+    : "";
+
+  zone.innerHTML = `
+    <div class="result-box" style="background:${boxBg};border-color:${boxBr}">
+      <div class="result-label" style="color:${lblClr}">Hasil Perhitungan</div>
+      <div class="result-amount" style="color:${amtClr}">${fmtRp(result)}</div>
+      <div class="pills">${pillsHtml}</div>
+      <div class="formula-box">
+        ${formulaHtml}
+        ${resultLine}
+      </div>
+    </div>
+    ${warnHtml}
+  `;
+
+  // History
+  const now = new Date();
+  const time = now.toTimeString().slice(0,8);
+  history.unshift({ jenis, nilai, jw, tarif, result, raw, isMin, isNormal, time });
+  if (history.length > 10) history.pop();
+  renderHistory();
+
+  zone.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// ── History ───────────────────────────────────────────────────────────────────
+function renderHistory() {
+  const sec  = document.getElementById("history-section");
+  const list = document.getElementById("history-list");
+  if (!history.length) { sec.style.display = "none"; return; }
+  sec.style.display = "";
+  list.innerHTML = history.map(h => `
+    <div class="history-item">
+      <div class="hist-left">
+        <div class="hi-name">${h.jenis}</div>
+        <div class="hi-meta">${fmtRp(h.nilai)}  |  ${h.jw} hari  |  ${(h.tarif*100).toFixed(3)}%  [${h.time}]</div>
+      </div>
+      <div class="hi-amount" style="color:${h.isMin ? "var(--gold)" : "var(--green)"}">${fmtRp(h.result)}</div>
+    </div>
+  `).join("");
+}
+function clearHistory() { history = []; renderHistory(); }
+
+// ── Enter key support ─────────────────────────────────────────────────────────
+document.getElementById("inp-jw").addEventListener("keydown", e => { if (e.key === "Enter") hitung(); });
+document.getElementById("inp-nilai").addEventListener("keydown", e => { if (e.key === "Enter") hitung(); });
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+buildGrid();
+</script>
+</body>
+</html>
